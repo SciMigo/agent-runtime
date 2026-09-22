@@ -8,7 +8,14 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from agent_runtime.mcp import server
-from agent_runtime.mcp.client import RuntimeClient
+from agent_runtime.mcp.client import (
+    DEFAULT_TIMEOUT,
+    QUICK_TIMEOUT,
+    RuntimeClient,
+    RuntimeTimeoutError,
+    RuntimeUnavailableError,
+    default_timeout,
+)
 
 CELL_OK = {
     "cell_id": "c1",
@@ -20,13 +27,23 @@ CELL_OK = {
 
 
 def runtime(
-    handler: Callable[[httpx.Request], httpx.Response], token: str | None = "t"
+    handler: Callable[[httpx.Request], httpx.Response],
+    token: str | None = "t",
+    timeout: float | None = None,
 ) -> RuntimeClient:
     return RuntimeClient(
         base_url="http://127.0.0.1:9477",
         token=token,
+        timeout=timeout,
         transport=httpx.MockTransport(handler),
     )
+
+
+def raising(error: type[httpx.HTTPError], message: str = "boom"):
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise error(message, request=request)
+
+    return handler
 
 
 def answering(response: httpx.Response, seen: list[httpx.Request] | None = None):
@@ -116,6 +133,51 @@ class TestFailures:
                 await server.run_python("demo", "1 + 1")
 
 
+class TestWaiting:
+    """A cell that is still running is not a runtime that is gone, and must not read like one."""
+
+    async def test_a_slow_cell_is_reported_as_still_running(self):
+        with patch.object(server, "_runtime", runtime(raising(httpx.ReadTimeout), timeout=600)):
+            with pytest.raises(ToolError) as raised:
+                await server.run_python("demo", "fit(big_model)")
+
+        message = str(raised.value)
+        assert "Still running after 600 seconds" in message
+        assert "not interrupted" in message
+        # The one thing it must not say: the runtime is there, running the user's code.
+        assert "agent-runtime serve" not in message
+
+    async def test_a_connect_timeout_is_still_a_runtime_that_is_not_there(self):
+        with patch.object(server, "_runtime", runtime(raising(httpx.ConnectTimeout))):
+            with pytest.raises(ToolError, match="agent-runtime serve"):
+                await server.run_python("demo", "1 + 1")
+
+    async def test_the_wait_is_long_enough_for_slow_code(self):
+        # 120 seconds is a plausible cell; the default must be well clear of it.
+        assert DEFAULT_TIMEOUT >= 300
+
+    async def test_a_read_timeout_names_the_wait_it_gave_up_after(self):
+        client = runtime(raising(httpx.ReadTimeout), timeout=1.5)
+
+        with pytest.raises(RuntimeTimeoutError) as raised:
+            await client.post("/cell/run", {"lab_id": "demo", "code": "1"})
+
+        assert raised.value.seconds == 1.5
+
+    async def test_a_refused_connection_is_still_unavailable(self):
+        client = runtime(raising(httpx.ConnectError))
+
+        with pytest.raises(RuntimeUnavailableError):
+            await client.get("/runtime/whoami")
+
+    def test_the_wait_can_be_set_by_the_environment(self, monkeypatch):
+        monkeypatch.setenv("AGENT_RUNTIME_MCP_TIMEOUT", "1800")
+        assert default_timeout() == 1800.0
+
+        monkeypatch.setenv("AGENT_RUNTIME_MCP_TIMEOUT", "not a number")
+        assert default_timeout() == DEFAULT_TIMEOUT
+
+
 class TestWhoami:
     async def test_it_reports_the_principal_and_scope(self):
         identity = httpx.Response(200, json={"principal": "local:tutor", "scope": "code"})
@@ -124,10 +186,18 @@ class TestWhoami:
         assert await client.whoami() == {"principal": "local:tutor", "scope": "code"}
 
     async def test_it_stays_quiet_when_the_runtime_cannot_answer(self):
-        def refuse(request: httpx.Request) -> httpx.Response:
-            raise httpx.ConnectError("connection refused", request=request)
+        assert await runtime(raising(httpx.ConnectError, "connection refused")).whoami() is None
 
-        assert await runtime(refuse).whoami() is None
+    async def test_it_does_not_queue_behind_a_running_cell(self):
+        seen: list[float | None] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen.append(request.extensions.get("timeout", {}).get("read"))
+            return httpx.Response(200, json={"principal": "local:tutor", "scope": "code"})
+
+        await runtime(handler, timeout=600).whoami()
+
+        assert seen == [QUICK_TIMEOUT]
 
 
 class TestToolSurface:

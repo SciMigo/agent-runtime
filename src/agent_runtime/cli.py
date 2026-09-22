@@ -126,6 +126,14 @@ def main() -> None:
         default=None,
         help="Local client token (default: $AGENT_RUNTIME_TOKEN)",
     )
+    mcp_parser.add_argument(
+        "--timeout",
+        type=float,
+        default=None,
+        help=(
+            "Seconds to wait for a cell to finish (default: $AGENT_RUNTIME_MCP_TIMEOUT, else 600)"
+        ),
+    )
 
     args = parser.parse_args()
 
@@ -406,13 +414,21 @@ def run_mcp(args: argparse.Namespace) -> None:
         from agent_runtime.mcp.server import serve
     except ImportError as error:
         print(
-            f"The MCP server needs the 'mcp' package ({error}). Install it with:\n"
-            "  uv pip install 'agent-runtime[mcp]'",
+            f"The MCP server needs the 'mcp' package ({error}). Add the extra to the "
+            "installation you have:\n"
+            "  uv tool install --from 'agent-runtime[mcp] @ "
+            "https://github.com/SciMigo/agent-runtime/archive/refs/heads/main.tar.gz' "
+            "agent-runtime\n"
+            "or, from a clone of the repository, \"uv pip install -e '.[mcp]'\".",
             file=sys.stderr,
         )
         sys.exit(1)
 
-    serve(base_url=args.url, token=args.token or os.environ.get("AGENT_RUNTIME_TOKEN"))
+    serve(
+        base_url=args.url,
+        token=args.token or os.environ.get("AGENT_RUNTIME_TOKEN"),
+        timeout=args.timeout,
+    )
 
 
 if __name__ == "__main__":

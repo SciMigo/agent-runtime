@@ -26,7 +26,12 @@ from mcp.types import ContentBlock
 
 from agent_runtime import __version__
 from agent_runtime.envs import LAB_ID_PATTERN
-from agent_runtime.mcp.client import RuntimeClient, RuntimeRejectedError, RuntimeUnavailableError
+from agent_runtime.mcp.client import (
+    RuntimeClient,
+    RuntimeRejectedError,
+    RuntimeTimeoutError,
+    RuntimeUnavailableError,
+)
 from agent_runtime.mcp.render import render_execution
 
 logger = logging.getLogger(__name__)
@@ -66,6 +71,16 @@ async def _call(method: str, path: str, json: Any = None) -> Any:
         raise ToolError(
             f"No Agent Runtime is listening at {client.base_url}. "
             "Ask the user to start it with 'agent-runtime serve'."
+        ) from error
+    except RuntimeTimeoutError as error:
+        logger.info("runtime still working on %s %s after %.0fs", method, path, error.seconds)
+        raise ToolError(
+            f"Still running after {error.seconds:.0f} seconds. The runtime has not failed and "
+            "the kernel was not interrupted, so this call cannot return the cell's output, but "
+            "whatever it defines will be there once it finishes. Tell the user what was left "
+            "running - they can watch or interrupt it in the lab - and note that a further call "
+            "in the same lab waits for this cell first. For work meant to take longer, "
+            "AGENT_RUNTIME_MCP_TIMEOUT sets the wait in seconds."
         ) from error
     except RuntimeRejectedError as error:
         logger.info("runtime rejected %s %s: %s", method, path, error.detail)
@@ -115,12 +130,16 @@ async def run_python(lab_id: str, code: str) -> list[ContentBlock]:
     return render_execution(result)
 
 
-def serve(base_url: str | None = None, token: str | None = None) -> None:
+def serve(
+    base_url: str | None = None,
+    token: str | None = None,
+    timeout: float | None = None,
+) -> None:
     """Run the MCP server on stdio until the client disconnects."""
     global _runtime
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    _runtime = RuntimeClient(base_url=base_url, token=token)
+    _runtime = RuntimeClient(base_url=base_url, token=token, timeout=timeout)
     logger.info("agent-runtime MCP server talking to %s", _runtime.base_url)
     if token is None:
         logger.info(

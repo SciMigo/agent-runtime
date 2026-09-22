@@ -244,12 +244,18 @@ await executeStreaming('my-session', 'for i in range(5): print(i)', (output) => 
 
 Agent Runtime speaks the Model Context Protocol, so an agent client - Claude Code, Claude
 Desktop, Cursor - can run code in a learner's lab and read what came back: the real traceback,
-in the real environment. Install the extra and issue that client a token:
+in the real environment. Add the MCP extra to the installation you already have, and issue that
+client a token:
 
 ```bash
-uv pip install 'agent-runtime[mcp]'
+uv tool install --from 'agent-runtime[mcp] @ https://github.com/SciMigo/agent-runtime/archive/refs/heads/main.tar.gz' agent-runtime
 agent-runtime token create "Claude Desktop" --scope code
 ```
+
+That is the install command from above with the extra added, so the MCP SDK lands in the same
+environment the `agent-runtime` command runs from; run it again to upgrade. From a clone it is
+`uv pip install -e '.[mcp]'`, and if the macOS script fell back to a plain virtual environment,
+`~/.agent-runtime/venv/bin/pip install 'agent-runtime[mcp] @ <the same URL>'`.
 
 The token is shown once. Put it in the client's own configuration:
 
@@ -267,6 +273,10 @@ The token is shown once. Put it in the client's own configuration:
 
 With `agent-runtime serve` running, the client gets a `run_python` tool: a persistent kernel per
 lab, figures returned as images, tracebacks returned as text to read rather than as errors.
+
+A call waits up to ten minutes for the cell to finish, then reports that it is still running -
+the kernel is not interrupted. `AGENT_RUNTIME_MCP_TIMEOUT` (seconds), or `agent-runtime mcp
+--timeout`, sets that wait for labs whose work takes longer.
 
 `agent-runtime token list` and `agent-runtime token revoke <name>` manage clients, and take
 effect without restarting the runtime. The default scope is `actions`, which can start only the
