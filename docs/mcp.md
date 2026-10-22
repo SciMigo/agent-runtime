@@ -144,18 +144,35 @@ because environments are not exposed over HTTP at all yet.
 | `stop_run` | `run_id` | both | |
 | `get_history` | `lab_id`, `n` | both | see below |
 
-The SDK is `mcp` (`MCPServer` from `mcp.server`), an optional dependency: install it with
-`pip install 'agent-runtime[mcp]'`. Nothing else in the runtime needs it, and a learner who only
-opens a course page never runs it.
+The SDK is `mcp` (`MCPServer` from `mcp.server`), an optional dependency. The install is the
+ordinary one with the extra added, so the SDK lands in the environment the command already runs
+from - not `uv pip install`, which would resolve the unrelated PyPI package into whichever
+environment happened to be active:
+
+```bash
+uv tool install --from 'agent-runtime[mcp] @ https://github.com/SciMigo/agent-runtime/archive/refs/heads/main.tar.gz' agent-runtime
+```
+
+Nothing else in the runtime needs the SDK, and a learner who only opens a course page never
+runs it.
 
 `run_action` must not block until the action finishes. Actions may run up to 7200 seconds
 (`labs.py`), and a tool call held open that long will time out somewhere in the client. It returns
 after `wait_s` (20 by default) with the run id, the status and the output so far; the model polls
 `read_run` with `next_offset`. That is the same shape the course page already uses.
 
+`run_python` is the other side of that coin: it *does* block, because a cell has no handle to
+return and `/cell/run` answers only when the kernel goes idle. So the adapter's read timeout is
+really a bound on the learner's code - ten minutes, and `AGENT_RUNTIME_MCP_TIMEOUT` raises it -
+and running out of it is not the same event as no runtime being there. A connection that is
+refused says to start `agent-runtime serve`; a wait that expires says the cell is still running,
+because it is: nothing interrupts the kernel, its state survives, and the next call for that lab
+queues behind it on the kernel's execution lock (`kernels/ipython.py`). Confusing the two tells a
+user to start a runtime that is already running their code.
+
 ## Rendering what comes back
 
-Three conversions decide whether any of this is usable, and all three belong in the adapter.
+Four conversions decide whether any of this is usable, and all four belong in the adapter.
 
 **Strip ANSI.** IPython colors its tracebacks, and lab actions run with `FORCE_COLOR=1` and
 `CLICOLOR_FORCE=1` on purpose, because the page that started them renders color (`labs.py`). A
@@ -171,9 +188,20 @@ Note while reading that code that `/cell/run` returns outputs shaped `{"type": .
 {...}}`, while `docs/protocol.md` and the streaming endpoint document the flatter nbformat-like
 `{"output_type": ..., "text": ...}`. The renderer accepts both, but the two should be reconciled.
 
-**Bound the result.** Cap a tool result at roughly 8–16 KB, keeping the head and tail with a marker
-between them. Nothing is lost: the runtime keeps the last 1,000,000 characters of each run and
-serves them by offset, so a model that needs more can page through it.
+**Keep the kernel's order.** A cell that alternates explanation and figure is read as a sequence:
+the line above a plot is what says which plot it is. So blocks come back interleaved, in the order
+the kernel produced them, rather than all the text and then all the images - which would leave a
+tutor guessing which paragraph belonged to which figure.
+
+**Bound the result.** Cap a tool result at roughly 8–16 KB of text, keeping the head and tail with
+a marker between them, and give each text run a share of that budget so a runaway loop cannot
+swallow the explanation before it. Nothing is lost: the runtime keeps the last 1,000,000 characters
+of each run and serves them by offset, so a model that needs more can page through it.
+
+Images need the same bound, in bytes: one figure at a careless dpi is megabytes of base64, and a
+count limit alone does not stop it. So an image is returned only if its payload fits both a
+per-image limit and the result's total image budget, and one that does not is replaced, in place,
+by a line saying its size and why - a figure a model cannot see is better named than dropped.
 
 One rule that is easy to get backwards: **a traceback is a successful tool call.** The learner's
 code raising is the signal the tutor exists to read, so it comes back as ordinary content with
