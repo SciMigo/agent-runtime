@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agent_runtime import __protocol_version__, __version__
 from agent_runtime import labs as lab_runtime
-from agent_runtime.api import execute, health, kernel, labs, pairing
+from agent_runtime.api import execute, health, kernel, labs, lean, pairing
 from agent_runtime.auth import require_identity
 from agent_runtime.config import settings
 from agent_runtime.kernels.manager import kernel_manager
@@ -56,6 +56,7 @@ async def private_network_access(
 
 
 # Include API routers
+app.include_router(lean.router, prefix="/lean", tags=["lean"])
 app.include_router(health.router, tags=["health"])
 app.include_router(pairing.router, prefix="/pairing", tags=["pairing"])
 app.include_router(kernel.router, prefix="/kernel", tags=["kernel"])
@@ -76,6 +77,7 @@ async def runtime_info() -> dict[str, object]:
             "lab_actions",
             "pairing_scopes",
             "local_clients",
+            "lean4_worksheets_v1",
         ],
     }
 

@@ -26,6 +26,7 @@ from agent_runtime.local_tokens import local_tokens
 # Origins paired before scopes existed have "code".
 SCOPES = ("code", "actions")
 SCOPE_DESCRIPTIONS = {
+    "lean": "install Lean 4.16 and check sandboxed course tactics until restart",
     "code": "run ANY Python code on this computer, with your permissions",
     "actions": "run only the named actions of labs you approve one by one",
 }

@@ -520,3 +520,24 @@ This will enable:
 The protocol version follows a date-based scheme: `YYYY-MM`.
 
 Breaking changes will increment the version. Clients should check `/runtime/info` and handle version mismatches gracefully.
+
+## Lean 4 worksheets on macOS
+
+The capability `lean4_worksheets_v1` supports the SciMigo Lean pilot. Send
+`POST /lean/setup` with `{"module":0}` from the course origin. Approve the
+Lean-only connection at the terminal. The response contains a process-local
+origin-bound token, a content version and six task names and statements.
+Use that token as a Bearer token on subsequent setup and check requests.
+Restarting the runtime revokes it. Python and lab tokens are independent.
+
+`POST /lean/check` accepts `{"module":0,"index":0,"proof":"rfl"}`.
+Indices start at zero. Send only tactics following `by` (up to 4000 characters).
+The reply contains `passed`, a message and optionally a one-based editor line.
+The checker supplies earlier reference lemmas and rejects placeholders.
+The browser keeps drafts locally. No learner text is included in downloads.
+
+Setup verifies a pinned project archive, uses Lean 4.16 if installed through elan,
+or installs a private toolchain under ~/.agent-runtime/lean. The first build
+requires internet access. Only trusted course dependencies run under Lake.
+The checker uses a restricted sandbox-exec process with stdin, a timeout and
+a Lean memory limit. Hosts without this macOS facility cannot check proofs.
