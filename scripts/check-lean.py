@@ -1,0 +1,36 @@
+"""Optional macOS integration test. Run with the agent-runtime environment.
+
+This downloads the verified pilot and installs a private Lean toolchain if needed.
+No browser, access token, course repository or running HTTP service is required.
+"""
+
+from textwrap import dedent
+
+from agent_runtime import lean
+
+
+def main() -> None:
+    prefix = lean.install()
+    for module, stem in enumerate(lean.STEMS):
+        source = (lean.ROOT / "Lean4/Solutions" / f"{stem}.lean").read_text()
+        for index, task in enumerate(lean.exercises(module)):
+            answer = dedent(source[len(task["prefix"]) :].split("\n\n")[0]).strip()
+            result = lean.check(prefix, module, index, answer)
+            if not result["passed"]:
+                raise RuntimeError(f"{stem} {task['name']}: {result}")
+            print(stem, task["name"], "verified")
+    for module, index, answer, expected in [
+        (0, 0, "", "⊢ twice 3 = 6"),
+        (0, 0, "exact True.intro", "type mismatch"),
+        (0, 0, "sorry", "placeholders"),
+        (0, 0, "rfl\n#eval 1", "tactics only"),
+        (1, 5, "cases x <;> cases y <;> cases z <;> rfl", "act_product"),
+    ]:
+        result = lean.check(prefix, module, index, answer)
+        if result["passed"] or expected not in str(result["message"]):
+            raise RuntimeError(f"Expected {expected!r}, got {result}")
+    print("All 18 reference proofs and five negative checks passed.")
+
+
+if __name__ == "__main__":
+    main()
