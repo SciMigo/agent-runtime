@@ -34,7 +34,7 @@ def test_lean_pairing_is_separate_and_origin_bound(monkeypatch):
         client.headers["Authorization"] = "Bearer " + data["token"]
         assert client.post("/lean/check", json=ATTEMPT).json()["passed"]
         assert client.get("/runtime/whoami").status_code == 403
-        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 3)]:
+        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 4)]:
             assert client.post("/lean/check", json={**ATTEMPT, key: value}).status_code == 422
         client.headers["Origin"] = "https://www.scimigo.com"
         assert client.post("/lean/check", json=ATTEMPT).status_code == 401

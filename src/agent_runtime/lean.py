@@ -11,14 +11,14 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DIGEST = "5b898273aa0a589e1d3e5b0e124f492a6992a0a9d4150d88ee2807a36c5a7150"
+DIGEST = "6fdba10c3903ef43f500b5ede317b3cb506ac45b99d36402e6ee4edd04f963d4"
 ROOT = Path.home() / ".agent-runtime" / "lean" / DIGEST[:16]
 TOOLCHAIN = "leanprover/lean4:v4.16.0"
 ELAN = {
     "arm64": ("aarch64", "168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6"),
     "x86_64": ("x86_64", "bc2d0b6e303237480fe03080469f758748775a3f84d84c979e6ecce0517f425e"),
 }
-STEMS = ("M00_Essentials", "M01_Symmetry", "M02_Groups")
+STEMS = ("M00_Essentials", "M01_Symmetry", "M02_Groups", "M03_Powers")
 
 
 def download(url: str, path: Path, digest: str) -> None:
@@ -104,7 +104,7 @@ def install() -> Path:
             prefix = home / "toolchains" / tool
         prefix = prefix.resolve()
         subprocess.run(
-            [prefix / "bin/lake", "build", "GroupLaws"],
+            [prefix / "bin/lake", "build", "Powers"],
             env={**os.environ, "PATH": f"{prefix}/bin:" + os.defpath},
             check=True,
             cwd=project,
