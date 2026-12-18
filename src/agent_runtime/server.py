@@ -81,6 +81,7 @@ async def runtime_info() -> dict[str, object]:
             "lean4_powers",
             "lean4_permutations",
             "lean4_subgroups",
+            "lean4_cosets",
         ],
     }
 
