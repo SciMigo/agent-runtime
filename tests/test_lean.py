@@ -36,10 +36,16 @@ def test_lean_pairing_is_separate_and_origin_bound(monkeypatch):
         assert client.get("/runtime/whoami").status_code == 403
         for module, version in enumerate(
             ["5b898273aa0a589e"] * 3
-            + ["6fdba10c3903ef43", "e877f8b2425d28a5", "753249c057395ec3", lean.DIGEST[:16]]
+            + [
+                "6fdba10c3903ef43",
+                "e877f8b2425d28a5",
+                "753249c057395ec3",
+                "ca3a133a16f49393",
+                lean.DIGEST[:16],
+            ]
         ):
             assert client.post("/lean/setup", json={"module": module}).json()["version"] == version
-        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 7)]:
+        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 8)]:
             assert client.post("/lean/check", json={**ATTEMPT, key: value}).status_code == 422
         client.headers["Origin"] = "https://www.scimigo.com"
         assert client.post("/lean/check", json=ATTEMPT).status_code == 401
