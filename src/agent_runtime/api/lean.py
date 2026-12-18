@@ -76,9 +76,9 @@ async def setup(request: Request, body: Worksheet) -> dict[str, object]:
     return {
         "token": token,
         # Keep drafts for the four unchanged worksheets across the archive upgrade.
-        "version": "5b898273aa0a589e" if body.module < 3 else (
-            "6fdba10c3903ef43" if body.module == 3 else lean.DIGEST[:16]
-        ),
+        "version": "5b898273aa0a589e"
+        if body.module < 3
+        else ("6fdba10c3903ef43" if body.module == 3 else lean.DIGEST[:16]),
         "tasks": [
             {"name": task["name"], "statement": task["statement"]}
             for task in lean.exercises(body.module)
