@@ -21,6 +21,8 @@ def main() -> None:
             print(stem, task["name"], "verified")
     for module, index, answer, expected in [
         (3, 5, "rfl", "failed"),
+        (4, 4, "rfl", "failed"),
+        (4, 5, "constructor", "⊢"),
         (0, 0, "", "⊢ twice 3 = 6"),
         (0, 0, "exact True.intro", "type mismatch"),
         (0, 0, "sorry", "placeholders"),
@@ -30,7 +32,7 @@ def main() -> None:
         result = lean.check(prefix, module, index, answer)
         if result["passed"] or expected not in str(result["message"]):
             raise RuntimeError(f"Expected {expected!r}, got {result}")
-    print("All 24 reference proofs and six negative checks passed.")
+    print("All 30 reference proofs and eight negative checks passed.")
 
 
 if __name__ == "__main__":

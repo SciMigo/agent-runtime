@@ -79,6 +79,7 @@ async def runtime_info() -> dict[str, object]:
             "local_clients",
             "lean4_worksheets_v1",
             "lean4_powers",
+            "lean4_permutations",
         ],
     }
 

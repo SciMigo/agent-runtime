@@ -546,3 +546,5 @@ Module 03 also requires the additive capability `lean4_powers`. The setup
 version for Modules 00–02 stays unchanged because those worksheet statements
 and proofs are unchanged. The new archive includes Powers.lean and Lake builds
 its dependencies before loading the first exercise.
+
+Module 04 requires `lean4_permutations`. The runtime builds Powers and Permutations and preserves the draft versions for Modules 00–03.
