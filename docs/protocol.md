@@ -548,3 +548,5 @@ and proofs are unchanged. The new archive includes Powers.lean and Lake builds
 its dependencies before loading the first exercise.
 
 Module 04 requires `lean4_permutations`. The runtime builds Powers and Permutations and preserves the draft versions for Modules 00–03.
+
+Module 05 requires `lean4_subgroups`. The runtime also builds Subgroups and retains the original draft keys for Modules 00–04.

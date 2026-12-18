@@ -17,6 +17,14 @@ _sessions: dict[str, str] = {}
 _prefix: Path | None = None
 _setup = asyncio.Lock()
 _checker = asyncio.Semaphore(2)
+# Keep existing draft keys while the corresponding worksheets remain unchanged.
+_draft_versions = {
+    0: "5b898273aa0a589e",
+    1: "5b898273aa0a589e",
+    2: "5b898273aa0a589e",
+    3: "6fdba10c3903ef43",
+    4: "e877f8b2425d28a5",
+}
 
 
 class Worksheet(BaseModel):
@@ -75,10 +83,7 @@ async def setup(request: Request, body: Worksheet) -> dict[str, object]:
                 ) from exc
     return {
         "token": token,
-        # Keep drafts for the four unchanged worksheets across the archive upgrade.
-        "version": "5b898273aa0a589e"
-        if body.module < 3
-        else ("6fdba10c3903ef43" if body.module == 3 else lean.DIGEST[:16]),
+        "version": _draft_versions.get(body.module, lean.DIGEST[:16]),
         "tasks": [
             {"name": task["name"], "statement": task["statement"]}
             for task in lean.exercises(body.module)

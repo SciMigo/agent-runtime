@@ -11,14 +11,21 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DIGEST = "e877f8b2425d28a5594a5c427a390bf3544c24cfe328301402510ecd0f253b02"
+DIGEST = "753249c057395ec32555059ed5100834883eaac9e5b4f9590a5844d1eb799601"
 ROOT = Path.home() / ".agent-runtime" / "lean" / DIGEST[:16]
 TOOLCHAIN = "leanprover/lean4:v4.16.0"
 ELAN = {
     "arm64": ("aarch64", "168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6"),
     "x86_64": ("x86_64", "bc2d0b6e303237480fe03080469f758748775a3f84d84c979e6ecce0517f425e"),
 }
-STEMS = ("M00_Essentials", "M01_Symmetry", "M02_Groups", "M03_Powers", "M04_Permutations")
+STEMS = (
+    "M00_Essentials",
+    "M01_Symmetry",
+    "M02_Groups",
+    "M03_Powers",
+    "M04_Permutations",
+    "M05_Subgroups",
+)
 
 
 def download(url: str, path: Path, digest: str) -> None:
@@ -104,7 +111,7 @@ def install() -> Path:
             prefix = home / "toolchains" / tool
         prefix = prefix.resolve()
         subprocess.run(
-            [prefix / "bin/lake", "build", "Powers", "Permutations"],
+            [prefix / "bin/lake", "build", "Powers", "Permutations", "Subgroups"],
             env={**os.environ, "PATH": f"{prefix}/bin:" + os.defpath},
             check=True,
             cwd=project,
