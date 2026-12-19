@@ -83,6 +83,7 @@ async def runtime_info() -> dict[str, object]:
             "lean4_subgroups",
             "lean4_cosets",
             "lean4_normality",
+            "lean4_quotients",
         ],
     }
 

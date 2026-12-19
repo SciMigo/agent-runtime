@@ -29,6 +29,8 @@ def main() -> None:
         (6, 5, "exact True.intro", "type mismatch"),
         (7, 1, "constructor", "⊢"),
         (7, 5, "exact True.intro", "type mismatch"),
+        (8, 2, "constructor", "⊢"),
+        (8, 5, "exact True.intro", "type mismatch"),
         (0, 0, "", "⊢ twice 3 = 6"),
         (0, 0, "exact True.intro", "type mismatch"),
         (0, 0, "sorry", "placeholders"),
@@ -38,7 +40,7 @@ def main() -> None:
         result = lean.check(prefix, module, index, answer)
         if result["passed"] or expected not in str(result["message"]):
             raise RuntimeError(f"Expected {expected!r}, got {result}")
-    print("All 48 reference proofs and fourteen negative checks passed.")
+    print("All 54 reference proofs and sixteen negative checks passed.")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DIGEST = "da40dd1ad446ff5eb98de242ad6a04566538eca1ea118ad3dd66cf0a884a0653"
+DIGEST = "cdb4079cb74443c0a9fe71332310a3bf183b0665826840417abe082d4c13ab0e"
 ROOT = Path.home() / ".agent-runtime" / "lean" / DIGEST[:16]
 TOOLCHAIN = "leanprover/lean4:v4.16.0"
 ELAN = {
@@ -27,6 +27,7 @@ STEMS = (
     "M05_Subgroups",
     "M06_Cosets",
     "M07_Normality",
+    "M08_Quotients",
 )
 
 
@@ -121,6 +122,7 @@ def install() -> Path:
                 "Subgroups",
                 "Cosets",
                 "Normality",
+                "Quotients",
             ],
             env={**os.environ, "PATH": f"{prefix}/bin:" + os.defpath},
             check=True,
