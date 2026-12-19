@@ -84,6 +84,7 @@ async def runtime_info() -> dict[str, object]:
             "lean4_cosets",
             "lean4_normality",
             "lean4_quotients",
+            "lean4_homomorphisms",
         ],
     }
 

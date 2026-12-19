@@ -27,6 +27,7 @@ _draft_versions = {
     5: "753249c057395ec3",
     6: "ca3a133a16f49393",
     7: "da40dd1ad446ff5e",
+    8: "cdb4079cb74443c0",
 }
 
 
