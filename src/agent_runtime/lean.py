@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DIGEST = "72201a96b2e76b98b84205b01fabf145f33c2d9ed90124bcdc4a6125feed873a"
+DIGEST = "517182ab4ef2bb3de2cf8230b92cc58462802bda98f778e75f23d52535df8a16"
 ROOT = Path.home() / ".agent-runtime" / "lean" / DIGEST[:16]
 TOOLCHAIN = "leanprover/lean4:v4.16.0"
 ELAN = {
@@ -31,6 +31,8 @@ STEMS = (
     "M09_Homomorphisms",
     "M10_IsomorphismTheorems",
     "M11_GroupActions",
+    "M12_SylowTheorems",
+    "M13_Rings",
 )
 
 
@@ -129,6 +131,8 @@ def install() -> Path:
                 "Homomorphisms",
                 "IsomorphismTheorems",
                 "GroupActions",
+                "Sylow",
+                "Rings",
             ],
             env={**os.environ, "PATH": f"{prefix}/bin:" + os.defpath},
             check=True,
@@ -176,7 +180,7 @@ def check(prefix: Path, module: int, index: int, proof: str) -> dict[str, object
     task = exercises(module)[index]
     # Accept tactic bodies only. Even rejected Lean code never reaches an unsandboxed process.
     if not re.fullmatch(
-        r"[\w\s'.,:;()\[\]{}=<>+*/|@!?\-←→↔⟨⟩·⊢∀∃≠⁻¹⊥∧∨¬∘]+", proof or " "
+        r"[\w\s'.,:;()\[\]{}=<>+*/|@!?\-←→↔⟨⟩·⊢∀∃≠⁻¹⊥∧∨¬∘▸]+", proof or " "
     ) or re.search(
         r"\b(import|open|namespace|end|macro|syntax|elab|run_tac|run_cmd|unsafe|axiom|"
         r"theorem|def|example|instance|set_option|attribute|initialize|opaque|where|"

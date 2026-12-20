@@ -87,6 +87,8 @@ async def runtime_info() -> dict[str, object]:
             "lean4_homomorphisms",
             "lean4_isomorphism_theorems",
             "lean4_group_actions",
+            "lean4_sylow",
+            "lean4_rings",
         ],
     }
 
