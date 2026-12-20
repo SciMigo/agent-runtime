@@ -1,0 +1,6 @@
+{"platform": "Darwin", "archive": "4559bdffaddad43ee9ccb68d503ceb764bb96e7f4630edf6246696c7be4caa39", "solutions": 96, "negatives": 36, "digest": "23e371731bd09e85d3b068758053f6c0416f41db8b71b2bb8d09f8bc4ee88b98", "goals": 15, "sequential_correct": {"p50_ms": 131.3, "p95_ms": 338.2}}
+{"platform": "Linux", "archive": "4559bdffaddad43ee9ccb68d503ceb764bb96e7f4630edf6246696c7be4caa39", "solutions": 96, "negatives": 36, "digest": "23e371731bd09e85d3b068758053f6c0416f41db8b71b2bb8d09f8bc4ee88b98", "goals": 15, "sequential_correct": {"p50_ms": 122.2, "p95_ms": 232.3}}
+{"workers": 1, "checks": 96, "p50_ms": 122.0, "p95_ms": 333.1, "checks_per_s": 6.03, "child_peak_kib": 222724, "cgroup_peak_bytes": 75919360}
+{"workers": 2, "checks": 96, "p50_ms": 122.8, "p95_ms": 431.2, "checks_per_s": 12.98, "child_peak_kib": 221516, "cgroup_peak_bytes": 130236416}
+{"workers": 4, "checks": 96, "p50_ms": 119.5, "p95_ms": 218.9, "checks_per_s": 25.54, "child_peak_kib": 221936, "cgroup_peak_bytes": 203100160}
+{"cold": 32, "p50_ms": 449.5, "p95_ms": 703.1}
