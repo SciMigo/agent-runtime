@@ -46,12 +46,14 @@ def test_lean_pairing_is_separate_and_origin_bound(monkeypatch):
                 "df7b6c9e9f53c437",
                 "72201a96b2e76b98",
                 "72201a96b2e76b98",
+                "517182ab4ef2bb3d",
+                "517182ab4ef2bb3d",
                 lean.DIGEST[:16],
                 lean.DIGEST[:16],
             ]
         ):
             assert client.post("/lean/setup", json={"module": module}).json()["version"] == version
-        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 14)]:
+        for key, value in [("proof", "x" * 4001), ("index", 6), ("module", 16)]:
             assert client.post("/lean/check", json={**ATTEMPT, key: value}).status_code == 422
         client.headers["Origin"] = "https://www.scimigo.com"
         assert client.post("/lean/check", json=ATTEMPT).status_code == 401

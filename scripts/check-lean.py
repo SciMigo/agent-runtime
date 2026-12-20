@@ -41,6 +41,10 @@ def main() -> None:
         (12, 5, "exact True.intro", "type mismatch"),
         (13, 0, "", "⊢"),
         (13, 5, "exact True.intro", "type mismatch"),
+        (14, 0, "", "⊢"),
+        (14, 5, "exact True.intro", "type mismatch"),
+        (15, 0, "", "⊢"),
+        (15, 5, "exact True.intro", "type mismatch"),
         (0, 0, "", "⊢ twice 3 = 6"),
         (0, 0, "exact True.intro", "type mismatch"),
         (0, 0, "sorry", "placeholders"),
@@ -50,7 +54,15 @@ def main() -> None:
         result = lean.check(prefix, module, index, answer)
         if result["passed"] or expected not in str(result["message"]):
             raise RuntimeError(f"Expected {expected!r}, got {result}")
-    print("All 84 reference proofs and twenty-six negative checks passed.")
+    # Later ring helpers must remain outside the Module 13 import graph.
+    for index, task in enumerate(lean.exercises(13)):
+        shortcut = f"apply {task['name']}_shared"
+        if index == 5:
+            shortcut = "exact ring_mul_left_cancel_shared hR ha h"
+        result = lean.check(prefix, 13, index, shortcut)
+        if result["passed"] or "unknown identifier" not in str(result["message"]).lower():
+            raise RuntimeError(f"Expected an unavailable helper, got {result}")
+    print("All 96 reference proofs and 36 negative checks passed.")
 
 
 if __name__ == "__main__":
